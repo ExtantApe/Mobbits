@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **BetonQuest is declared as optional** (K1071). Mobbits reads BetonQuest by name, to hold typed chat while a player talks to the Ranger, but `paper-plugin.yml` didn't list it, so Paper could start Mobbits first. It's now `load: BEFORE`, `required: false`, `join-classpath: false`: Mobbits still starts without it and still has no BetonQuest code. ChaptersTest's guard changed from not declared at all to declared only as optional and off the classpath. A new unit test fails if the code reads a plugin by name that the file doesn't declare, and the bot suite checks each optional plugin starts before Mobbits when present, and that Mobbits starts without it. Tested: unit tests (111) and the default bot suite on throwaway Paper 26.3 (151 of 151), 26.2 and 26.1.2 (255 of 255 each), and the BetonQuest chapters on 26.3 and 26.2 (55 of 55 each). Not tested: a bot run with AuraSkills, or one without PlaceholderAPI (the suite always installs it), and the chapters on 26.1.2.
+
 ## 0.14.0 (2026-12-04)
 
 - **MobSquad is now Mobbits (D461, D463).** The plugin, its jar (`Mobbits-0.14.0.jar`), data folder (`plugins/Mobbits`), command (`/mobbits`), permissions (`mobbits.use`, `mobbits.admin`), PlaceholderAPI prefix (`%mobbits_...%`), BetonQuest package (`mobbits`, so actions are `mobbits>...`), AuraSkills skill (`mobbits/wranglin`) and Java package (`com.extantape.mobbits`) all take the new name. The `/ms` alias is gone and no old name is kept as an alias (D194).
