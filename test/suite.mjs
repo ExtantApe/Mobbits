@@ -87,6 +87,16 @@ async function health(selector) {
 console.log(`Mobbits suite on Paper ${MC}, bots ${PHYSICS ? 'with' : 'without'} physics, in ${dir}`)
 await s.start()
 check('Mobbits enabled', s.log.some(l => /Enabling Mobbits/.test(l)))
+// K1071: every optional plugin is declared load BEFORE, so with it installed it starts first, and without it Mobbits still starts
+{
+  const at = re => s.log.findIndex(l => re.test(l))
+  const mobbits = at(/Enabling Mobbits/)
+  for (const [name, on] of [['BetonQuest', BQ], ['AuraSkills', AURA], ['PlaceholderAPI', true]]) {
+    const other = at(new RegExp(`Enabling ${name}\\b`))
+    if (on) check(`${name} is enabled before Mobbits`, other >= 0 && mobbits > other, `${name} at line ${other}, Mobbits at ${mobbits}`)
+    else check(`Mobbits starts without ${name}`, other < 0 && mobbits >= 0)
+  }
+}
 for (const g of ['doDaylightCycle false', 'advance_time false', 'doMobSpawning false', 'spawn_mobs false', 'doWeatherCycle false'])
   await s.ask('gamerule ' + g, 150)
 await s.ask('time set noon', 200)

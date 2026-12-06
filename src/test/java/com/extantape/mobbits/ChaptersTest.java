@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Matcher;
@@ -79,7 +80,12 @@ class ChaptersTest {
                 assertFalse(Files.readString(f).toLowerCase(Locale.ROOT).contains("org.betonquest"),
                     f + " would stop Mobbits loading where BetonQuest is missing");
         }
-        assertFalse(Files.readString(Path.of("src/main/resources/paper-plugin.yml")).contains("BetonQuest:"), "BetonQuest isn't a dependency, soft or hard");
+        // K1071: BetonQuest is declared so it loads first when present, but only as optional and off the classpath, so
+        // Mobbits still starts without it and can't link to its classes.
+        Map<String, Object> bq = OptionalDependenciesTest.declared().get("BetonQuest");
+        assertNotNull(bq, "BetonQuest is declared as optional");
+        assertEquals(false, bq.get("required"), "BetonQuest is never required");
+        assertEquals(false, bq.get("join-classpath"), "Mobbits never sees BetonQuest's classes");
     }
 
     // ---- the file hangs together ----
