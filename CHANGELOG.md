@@ -7,8 +7,10 @@
   can't come to this world, so yours are waiting safely in your Wayhaven." Before, they went home without a word. A
   sidekick or vittles refused there leaves the Mobbit safely in the Wayhaven, and the Wayhaven menu says it can't come
   out there. `Posse.of` no longer throws on a mob another plugin marked with a same-named key of another type. Tested:
-  unit tests (`./gradlew build`, 111) passing, and Waycave's `flatworlds` bot suite, which runs this build, passing on
-  26.1.2, 26.2 and 26.3. Not tested: the new `keptoff` bot section (`MB_TEST_MV=1 only=keptoff`), written but not run
+  unit tests (`./gradlew build`, 111) passing, and Waycave's `flatworlds` bot suite passing on 26.1.2, 26.2 and 26.3
+  with this commit's jar: every run used the `Mobbits-0.14.0.jar` built at 15:55 local time on 2026-12-07, and
+  Gradle finds that jar up to date with the sources at this commit (no task reran). Those Waycave runs were of
+  Waycave's first flat-worlds version; its later pet-rescue changes haven't been run with this jar on 26.2 or 26.3. Not tested: the new `keptoff` bot section (`MB_TEST_MV=1 only=keptoff`), written but not run
   because the test disk ran low; vittles and the Wayhaven menu's refusal line; and a real game client.
 
 - **BetonQuest is declared as optional** (K1071). Mobbits reads BetonQuest by name, to hold typed chat while a player talks to the Ranger, but `paper-plugin.yml` didn't list it, so Paper could start Mobbits first. It's now `load: BEFORE`, `required: false`, `join-classpath: false`: Mobbits still starts without it and still has no BetonQuest code. ChaptersTest's guard changed from not declared at all to declared only as optional and off the classpath. A new unit test fails if the code reads a plugin by name that the file doesn't declare, and the bot suite checks each optional plugin starts before Mobbits when present, and that Mobbits starts without it. Tested: unit tests (111) and the default bot suite on throwaway Paper 26.3 (151 of 151), 26.2 and 26.1.2 (255 of 255 each), and the BetonQuest chapters on 26.3 and 26.2 (55 of 55 each). Not tested: a bot run with AuraSkills, or one without PlaceholderAPI (the suite always installs it), and the chapters on 26.1.2.
