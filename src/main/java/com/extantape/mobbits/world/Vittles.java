@@ -96,8 +96,8 @@ public final class Vittles implements Listener {
         int max = Levels.posse(squads.wranglinLevel(p));
         boolean room = squads.settings().enabledIn(p.getWorld().getName()) && squads.posse().counted(p.getUniqueId()) < max
             && squads.tierOpen(p, ready.species().tier);
-        if (room) {
-            Posse.Out o = squads.posse().send(p, ready);
+        Posse.Out o = room ? squads.posse().send(p, ready) : null;
+        if (o != null) {
             o.mob().getWorld().spawnParticle(Particle.HAPPY_VILLAGER, o.mob().getLocation().add(0, 0.6, 0), 8, 0.4, 0.4, 0.4);
             p.sendMessage(Component.text(ready.name() + " perked right up and came running.", NamedTextColor.GREEN));
         } else {

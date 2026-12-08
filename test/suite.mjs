@@ -20,7 +20,7 @@ const ONLY = (process.argv.find(a => a.startsWith('only=')) || '').slice(5).spli
 // MB_TEST_AURA=1 adds AuraSkills, so Wranglin' is an AuraSkills skill; run it with only=aura (and coax for coaxing XP).
 const AURA = !!process.env.MB_TEST_AURA
 // Spirit coats: run with only=wayhaven,coats (the menu part needs the Wayhaven from the first section).
-// MB_TEST_MV=1 adds Multiverse-Core and Multiverse-Inventories; run it with only=wayhaven,groups
+// MB_TEST_MV=1 adds Multiverse-Core and Multiverse-Inventories; run it with only=wayhaven,groups (and keptoff)
 const MV = !!process.env.MB_TEST_MV
 // MB_TEST_BQ=1 adds BetonQuest and runs the quest chapters; run it with only=chapters, and only=winds (below) on its
 // own run, because the chapters section ends by restarting the server without its bots
@@ -32,7 +32,7 @@ const BQ = !!process.env.MB_TEST_BQ
 const LP = !!process.env.MB_TEST_LP
 // MB_TEST_LM=1 adds LevelledMobs 4.5.3.2 with its default rules, which level every mob; run it with only=wayhaven,levelledmobs
 const LM = !!process.env.MB_TEST_LM
-const want = n => (ONLY.length === 0 && n !== 'aura' && n !== 'groups' && n !== 'chapters' && n !== 'winds' && n !== 'season1' && n !== 'levelledmobs') || ONLY.includes(n)
+const want = n => (ONLY.length === 0 && n !== 'aura' && n !== 'groups' && n !== 'keptoff' && n !== 'chapters' && n !== 'winds' && n !== 'season1' && n !== 'levelledmobs') || ONLY.includes(n)
 const PHYSICS = MC !== '26.3'
 const MENU = PHYSICS
 const skip = name => { if (want(name)) console.log(`\n# ${name}: skipped on ${MC}, where the bots can't use a block`) }
@@ -1181,6 +1181,38 @@ if (want('groups') && MV) {
   check('it drops where it was taken', await countIn('testworld', `@e[type=item,x=${at.x},y=${at.y},z=${at.z},distance=..3,nbt={Item:{id:"minecraft:pumpkin"}}]`) === 1)
   await tp('Traveler', 'testworld')
   await s.ask('kick Traveler', 300); await quit(tv); await sleep(1000)
+}
+
+// ---------- worlds Mobbits keeps off (K1126) ----------
+// Into a world where Mobbits is off (disabled-worlds here; Waycave's flat worlds ask the same through keepOff), a
+// sidekick doesn't come along and the player is told where it is. Console-driven, so it runs on every version.
+if (want('keptoff') && MV) {
+  section('Worlds Mobbits keeps off')
+  await s.ask('mv create elsewhere normal --world-type flat --no-structures', 500)
+  await until(async () => (await s.ask('mv list', 400)).join(' ').includes('elsewhere'), 60000, 2000)
+  await config({ 'disabled-worlds': '[elsewhere]', 'recovery-minutes': 0 })
+  const countIn = async (world, sel) => { const out = (await s.ask(`execute in minecraft:${world === 'testworld' ? 'overworld' : world} if entity ${sel.replace(']', ',distance=0..]')}`, 400)).join(' '); const m = out.match(/count: (\d+)/i); return m ? +m[1] : 0 }
+  const kb = await bot('Keeper', { physics: PHYSICS })
+  await uuidOf('Keeper')
+  await s.ask('gamemode survival Keeper', 200)
+  await s.ask('kill @e[type=bee]', 200)
+  await s.ask('mobbits xp Keeper 40000', 300)
+  await s.ask('mobbits give Keeper bee', 300)
+  await s.ask('mobbits sidekick Keeper bee', 400)
+  await stand(kb, 'Keeper', X, Z, 0, 20)
+  check('control: the sidekick comes out where Mobbits is on', await until(async () => await countIn('testworld', '@e[type=bee,name=Bee]') === 1, 8000, 400))
+  const from = kb.chatLog.length
+  await s.ask('mv tp Keeper elsewhere', 1500); await sleep(2500)
+  check('crossing into a world Mobbits is off in, the sidekick is in neither world', await countIn('testworld', '@e[type=bee,name=Bee]') === 0 && await countIn('elsewhere', '@e[type=bee,name=Bee]') === 0)
+  check('and the player is told, kindly, where it is', await waitSaid(kb, /Mobbits can't come to this world, so yours are waiting safely/, 4000, from), kb.chatLog.slice(from).join(' | '))
+  await sleep(6000)
+  check('it doesn\'t come out there later either', await countIn('elsewhere', '@e[type=bee,name=Bee]') === 0)
+  await s.ask('mv tp Keeper testworld', 1500)
+  await stand(kb, 'Keeper', X, Z, 0, 20)
+  check('back where Mobbits is on, the sidekick returns', await until(async () => await countIn('testworld', '@e[type=bee,name=Bee]') === 1, 8000, 400))
+  await s.ask('mobbits sidekick Keeper none', 300)
+  await s.ask('kick Keeper', 300); await quit(kb); await sleep(1000)
+  await config({ 'recovery-minutes': 0 })
 }
 
 // ---------- AuraSkills ----------

@@ -49,10 +49,16 @@ public final class Posse implements Runnable {
 
     /** The mobbit a mob stands in for, if it's one of ours. */
     public Out of(Entity e) {
-        if (!(e instanceof Mob)) return null;
+        // has() first, so a mob another plugin marked with a same-named key of another type reads as someone else's.
+        if (!(e instanceof Mob) || !e.getPersistentDataContainer().has(mobbitKey, PersistentDataType.STRING)) return null;
         String id = e.getPersistentDataContainer().get(mobbitKey, PersistentDataType.STRING);
         if (id == null) return null;
-        Out o = out.get(UUID.fromString(id));
+        Out o;
+        try {
+            o = out.get(UUID.fromString(id));
+        } catch (IllegalArgumentException notAnId) {
+            return null;
+        }
         return o != null && o.mob().equals(e) ? o : null;
     }
 
@@ -168,23 +174,35 @@ public final class Posse implements Runnable {
         return list;
     }
 
-    /** Sends a mobbit out beside its owner. */
+    /**
+     * Sends a mobbit out beside its owner. Returns null, with nothing left in the world, when the spawn was refused: by
+     * another plugin (Waycave keeps flat worlds free of mobs), a protected area, or the world itself.
+     */
     public Out send(Player owner, Mobbit c) {
         EntityType type = EntityType.valueOf(c.species().entity);
         Location at = owner.getLocation().clone().add(owner.getLocation().getDirection().setY(0).normalize().multiply(-1.5));
-        Entity spawned = owner.getWorld().spawnEntity(at, type, org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason.CUSTOM, e -> {
-            e.setPersistent(false);
-            e.getPersistentDataContainer().set(ownerKey, PersistentDataType.STRING, owner.getUniqueId().toString());
-            e.getPersistentDataContainer().set(mobbitKey, PersistentDataType.STRING, c.id().toString());
-            com.extantape.mobbits.hook.LevelledMobsOptOut.mark(e); // before the spawn event, so LevelledMobs never levels it
-            e.customName(Component.text(c.name()));
-            e.setCustomNameVisible(true);
-            if (e instanceof Mob m) {
-                m.setRemoveWhenFarAway(false);
-                m.setCanPickupItems(false);
-            }
-        });
-        Out o = new Out(owner.getUniqueId(), c, (Mob) spawned);
+        Entity spawned;
+        try {
+            spawned = owner.getWorld().spawnEntity(at, type, org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason.CUSTOM, e -> {
+                e.setPersistent(false);
+                e.getPersistentDataContainer().set(ownerKey, PersistentDataType.STRING, owner.getUniqueId().toString());
+                e.getPersistentDataContainer().set(mobbitKey, PersistentDataType.STRING, c.id().toString());
+                com.extantape.mobbits.hook.LevelledMobsOptOut.mark(e); // before the spawn event, so LevelledMobs never levels it
+                e.customName(Component.text(c.name()));
+                e.setCustomNameVisible(true);
+                if (e instanceof Mob m) {
+                    m.setRemoveWhenFarAway(false);
+                    m.setCanPickupItems(false);
+                }
+            });
+        } catch (RuntimeException refused) {
+            return null;
+        }
+        if (!(spawned instanceof Mob mob) || !mob.isValid()) {
+            if (spawned != null && spawned.isValid()) spawned.remove();
+            return null;
+        }
+        Out o = new Out(owner.getUniqueId(), c, mob);
         out.put(c.id(), o);
         grow(o);
         o.mob().setHealth(o.mob().getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH).getValue());

@@ -2,6 +2,17 @@
 
 Kept by this repo's owning session, per `~/Code/CLAUDE.md`, "Test self-audits". Newest first.
 
+## 2026-12-07: worlds where Mobbits is off (K1126, unreleased)
+
+| Promise | Test |
+| --- | --- |
+| Arriving in a world where Mobbits is off sends your Mobbits home, with one line saying where they are | bot `keptoff` section (written, **not run yet**: the disk fell to the 12 GB stop line); Waycave's `flatworlds` suite proves it through `keepOff` on 26.1.2, 26.2 and 26.3 |
+| A sidekick never comes out in such a world, even when set again there | Waycave `flatworlds` (passing on all three versions); `keptoff` once run |
+| A refused send leaves the Mobbit in the Wayhaven and loses nothing | covered through the sidekick path in Waycave's suite; vittles and the menu line are untested |
+| A mob marked by another plugin with a same-named key of another type doesn't break Mobbits | Waycave `flatworlds` "no errors from Mobbits in the log", with its hook marking such a mob |
+
+Gaps left: the `keptoff` run itself, the Wayhaven menu's refusal line (bots can't use blocks on 26.3, and it wasn't added for 26.1.2 and 26.2), and a unit test for `Posse.of` with a key of another type (it needs a live data container).
+
 ## 2026-12-04: the rename to Mobbits (D461, D463, 0.14.0)
 
 | Promise | Test |

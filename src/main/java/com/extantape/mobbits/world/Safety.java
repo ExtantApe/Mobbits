@@ -1,6 +1,7 @@
 package com.extantape.mobbits.world;
 
 import com.extantape.mobbits.Squads;
+import com.extantape.mobbits.Words;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
@@ -20,6 +21,7 @@ import org.bukkit.event.entity.EntityTransformEvent;
 import org.bukkit.event.entity.ExplosionPrimeEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.entity.PlayerLeashEntityEvent;
+import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
 /**
@@ -33,6 +35,20 @@ public final class Safety implements Listener {
 
     public Safety(Squads squads) {
         this.squads = squads;
+    }
+
+    /**
+     * Into a world where Mobbits is off (disabled-worlds, or kept off by another plugin, such as Waycave's flat worlds):
+     * any Mobbits still out go home straight away, and the player is told where they are. Mobbits never follow across
+     * worlds anyway, but without this they'd vanish without a word.
+     */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onWorldChange(PlayerChangedWorldEvent event) {
+        Player p = event.getPlayer();
+        if (squads.settings().enabledIn(p.getWorld().getName()) || squads.posse().of(p.getUniqueId()).isEmpty()) return;
+        squads.posse().backAll(p.getUniqueId());
+        p.sendMessage(net.kyori.adventure.text.Component.text("Mobbits can't come to this world, so yours are waiting safely in your "
+            + Words.WAYHAVEN + ".", net.kyori.adventure.text.format.NamedTextColor.YELLOW));
     }
 
     private boolean mobbit(Entity e) {
