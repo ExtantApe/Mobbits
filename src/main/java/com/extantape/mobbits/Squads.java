@@ -251,7 +251,7 @@ public final class Squads {
             Mobbit c = w.find(w.sidekick);
             if (c == null || c.resting(now) || p.isDead() || p.getGameMode() == org.bukkit.GameMode.SPECTATOR) continue;
             if (!settings.enabledIn(p.getWorld().getName()) || !p.hasPermission("mobbits.use") || !tierOpen(p, c.species().tier)) continue;
-            posse.send(p, c);
+            if (posse.send(p, c) == null) continue; // refused here, by another plugin or the world: it waits at home
             p.sendActionBar(Component.text(c.name() + " is at your side.", NamedTextColor.GOLD));
         }
     }

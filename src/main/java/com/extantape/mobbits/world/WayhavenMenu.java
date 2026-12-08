@@ -214,7 +214,10 @@ public final class WayhavenMenu implements Listener {
             p.sendMessage(Component.text(refusal, NamedTextColor.YELLOW));
             return;
         }
-        squads.posse().send(p, c);
+        if (squads.posse().send(p, c) == null) {
+            p.sendMessage(Component.text(c.name() + " can't come out here. It's waiting safely in your " + Words.WAYHAVEN + ".", NamedTextColor.YELLOW));
+            return;
+        }
         squads.sentFromWayhaven(p, c);
         p.sendMessage(Component.text(c.name() + " is out with you.", NamedTextColor.GREEN));
     }
