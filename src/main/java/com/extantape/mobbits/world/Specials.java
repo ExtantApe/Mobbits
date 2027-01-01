@@ -313,7 +313,7 @@ public final class Specials implements Runnable, Listener {
     void showOre(Posse.Out o, Player p, Material shown) {
         Set<Material> family = Ores.family(shown);
         if (family == null) {
-            p.sendActionBar(Component.text("Hold an ore or gem, then right-click " + o.mobbit().name() + ".", NamedTextColor.YELLOW));
+            p.sendActionBar(Component.text("Hold an ore, raw ore or gem, then right-click " + o.mobbit().name() + ".", NamedTextColor.YELLOW));
             return;
         }
         if (!ready(o.mobbit().id(), "find", 3000)) return;

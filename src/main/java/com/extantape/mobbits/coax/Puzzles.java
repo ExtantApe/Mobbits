@@ -244,7 +244,7 @@ public final class Puzzles {
     public static final class EndermanNoStaring implements Puzzle {
         public Species species() { return Species.ENDERMAN; }
         public boolean starts(ItemStack hand) { return hand != null && Tag.ENDERMAN_HOLDABLE.isTagged(hand.getType()); }
-        public String intro() { return "Stay near 20 seconds. Don't look it in the eye."; }
+        public String intro() { return "Stay near for 20 seconds. Don't look it in the eye."; }
 
         /** The same test the game uses for an enderman being stared at. */
         public static boolean staring(Player p, Enderman e) {

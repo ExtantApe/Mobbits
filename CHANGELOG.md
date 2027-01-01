@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Shorter player messages, all now fit on one chat line (the longest, the sidekick line, is 319 px with a 16-letter name): the coaxing puzzle starts, the allay and enderman hints, the sidekick and dinnerbell lines, the kept-off world line above (now "No Mobbits here. Yours wait safely in your Wayhaven.") and the coat menu title ("<name>'s coats"). Tested: unit tests (`./gradlew build`, 111) and the leak check. Not tested: the bot suite (its expected strings were updated but not run) and a real game client.
+- Shorter player messages, all now fit on one chat line (the longest, the sidekick line, is 319 px with a 16-letter name): the coaxing puzzle starts, the allay and enderman hints, the sidekick and dinnerbell lines, the kept-off world line above (now "No Mobbits here. Yours wait safely in your Wayhaven.") and the coat menu title ("<name>'s coats"). The allay hint still names raw ore, so it can reach about 330 px on the action bar with a 16-letter name. Tested: unit tests (`./gradlew build`, 111) and the leak check. Not tested: the bot suite (its expected strings were updated but not run) and a real game client.
 
 - **Worlds where Mobbits is off say so (K1126).** Arriving in a world in `disabled-worlds`, or one another plugin asked
   Mobbits to keep off (Waycave's flat worlds use this), now sends the player's Mobbits home with one line: "Mobbits
