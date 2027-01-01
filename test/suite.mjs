@@ -279,7 +279,7 @@ if (want('coax')) {
   let c = await chicken()
   let from = me.chatLog.length
   await poke(me, c)
-  check('seeds and a right-click start a trail', await waitSaid(me, /interested/, 4000, from), me.chatLog.slice(from).join(' | '))
+  check('seeds and a right-click start a trail', await waitSaid(me, /blocks with seeds/, 4000, from), me.chatLog.slice(from).join(' | '))
   check('starting a trail uses one seed', me.inventory.items().find(i => i.name === 'wheat_seeds')?.count === 15)
   await walk('Wrangler', cx, cz, 14)
   check('walking it ten blocks coaxes it', await waitSaid(me, /You coaxed a chicken/, 6000, from), me.chatLog.slice(from).join(' | '))
@@ -298,7 +298,7 @@ if (want('coax')) {
   c = await chicken()
   from = me.chatLog.length
   await poke(me, c)
-  await waitSaid(me, /interested/, 4000, from)
+  await waitSaid(me, /blocks with seeds/, 4000, from)
   me.setQuickBarSlot((me.quickBarSlot + 1) % 9)
   check('putting the seeds away ends the trail', await waitSaid(me, /put the seeds away/, 4000, from), me.chatLog.slice(from).join(' | '))
   await hold(me, 'Wrangler', 'wheat_seeds')
@@ -308,7 +308,7 @@ if (want('coax')) {
   c = await chicken()
   from = me.chatLog.length
   await poke(me, c)
-  await waitSaid(me, /interested/, 4000, from)
+  await waitSaid(me, /blocks with seeds/, 4000, from)
   await s.ask(`tp Wrangler ${cx + 30.5} ${Y} ${cz + 0.5}`, 300)
   check('leaving the chicken behind ends the trail', await waitSaid(me, /wandered off/, 4000, from), me.chatLog.slice(from).join(' | '))
   check('a failed trail coaxes nothing', mobbitLines('Wrangler').length === 1)
@@ -318,7 +318,7 @@ if (want('coax')) {
     c = await chicken()
     from = me.chatLog.length
     await poke(me, c)
-    await waitSaid(me, /interested/, 4000, from)
+    await waitSaid(me, /blocks with seeds/, 4000, from)
     me.setControlState('sprint', true); me.setControlState('forward', true)
     const ran = await waitSaid(me, /Too fast/, 4000, from)
     me.clearControlStates()
@@ -338,7 +338,7 @@ if (want('coax')) {
   from = me.chatLog.length
   await poke(me, entity(me, e => e.name === 'chicken'))
   await sleep(1500)
-  if (made) check('a chicken on someone else\'s claim can\'t be coaxed', !said(me, /interested/, from), me.chatLog.slice(from).join(' | '))
+  if (made) check('a chicken on someone else\'s claim can\'t be coaxed', !said(me, /blocks with seeds/, from), me.chatLog.slice(from).join(' | '))
   else console.log('  (skipped the claim check: GriefPrevention made no claim: ' + other.chatLog.slice(nfrom).join(' | ') + ')')
 }
 
@@ -529,10 +529,10 @@ if (want('puzzles')) {
 
   // the enderman: facing away from it the whole time
   ;({ from } = await attempt('enderman', 'grass_block', '{NoAI:0b}', { face: [90, 0] }))
-  check('a block it could carry starts the enderman\'s puzzle', await waitSaid(me, /don't look it in the eye/, 4000, from), me.chatLog.slice(from).join(' | '))
+  check('a block it could carry starts the enderman\'s puzzle', await waitSaid(me, /Don't look it in the eye/, 4000, from), me.chatLog.slice(from).join(' | '))
   check('not looking at it for 20 seconds coaxes the enderman', await waitSaid(me, /You coaxed an enderman/, 25000, from), me.chatLog.slice(from).join(' | '))
   ;({ from } = await attempt('enderman', 'grass_block', '{NoAI:1b}', { face: [90, 0] }))
-  await waitSaid(me, /don't look it in the eye/, 4000, from)
+  await waitSaid(me, /Don't look it in the eye/, 4000, from)
   await sleep(1500)
   await s.ask(`tp Wrangler ${px + 0.5} ${Y} ${pz + 0.5} -90 -20`, 300) // facing east and up, at its face
   check('looking it in the eye starts it over', await waitSaid(me, /looked it in the eye/, 5000, from), me.chatLog.slice(from).join(' | '))
@@ -541,7 +541,7 @@ if (want('puzzles')) {
   // the skeleton: arrows from the player into a target block
   await s.ask(`setblock ${px + 6} ${Y} ${pz + 4} minecraft:target`, 300)
   ;({ from } = await attempt('skeleton', 'arrow', '{NoAI:1b}'))
-  check('an arrow starts the skeleton\'s puzzle', await waitSaid(me, /fair shot/, 4000, from), me.chatLog.slice(from).join(' | '))
+  check('an arrow starts the skeleton\'s puzzle', await waitSaid(me, /target block 3 times/, 4000, from), me.chatLog.slice(from).join(' | '))
   for (let i = 0; i < 3; i++) {
     await s.ask(`summon arrow ${px + 6.5} ${Y + 3} ${pz + 4.5} {Motion:[0.0,-1.5,0.0],Owner:[I; ${intIds.Wrangler}]}`, 900)
   }
@@ -1090,7 +1090,7 @@ if (want('coats')) {
     const opened = new Promise(ok => { picker.once('windowOpen', w => ok(w)); setTimeout(() => ok(null), 5000) })
     await picker.clickWindow(slot('bee'), 1, 0) // right-click
     const cw = await opened
-    check('right-clicking a Mobbit opens its spirit coats', cw && /Spirit coats/.test(JSON.stringify(cw.title)), cw && JSON.stringify(cw.title))
+    check('right-clicking a Mobbit opens its spirit coats', cw && /'s coats/.test(JSON.stringify(cw.title)), cw && JSON.stringify(cw.title))
     if (cw) {
       const nameOf = i => JSON.stringify(cw.slots[i]?.customName ?? '')
       check('earned coats are named and locked ones say their level', /Coat 1: Ember/.test(nameOf(10)) && /Coat 4: Meadow/.test(nameOf(13)) && /Coat 5: Level 50/.test(nameOf(14)) && /Coat 10: Level 100/.test(nameOf(23)),
@@ -1204,7 +1204,7 @@ if (want('keptoff') && MV) {
   const from = kb.chatLog.length
   await s.ask('mv tp Keeper elsewhere', 1500); await sleep(2500)
   check('crossing into a world Mobbits is off in, the sidekick is in neither world', await countIn('testworld', '@e[type=bee,name=Bee]') === 0 && await countIn('elsewhere', '@e[type=bee,name=Bee]') === 0)
-  check('and the player is told, kindly, where it is', await waitSaid(kb, /Mobbits can't come to this world, so yours are waiting safely/, 4000, from), kb.chatLog.slice(from).join(' | '))
+  check('and the player is told, kindly, where it is', await waitSaid(kb, /No Mobbits here\. Yours wait safely/, 4000, from), kb.chatLog.slice(from).join(' | '))
   await sleep(6000)
   check('it doesn\'t come out there later either', await countIn('elsewhere', '@e[type=bee,name=Bee]') === 0)
   await s.ask('mv tp Keeper testworld', 1500)
@@ -2022,7 +2022,7 @@ if (want('season1')) {
   await until(() => entity(me, e => e.name === 'chicken' && e.position.distanceTo(me.entity.position) < 4), 5000)
   let cf = me.chatLog.length
   await poke(me, entity(me, e => e.name === 'chicken' && e.position.distanceTo(me.entity.position) < 4))
-  await waitSaid(me, /interested/, 5000, cf)
+  await waitSaid(me, /blocks with seeds/, 5000, cf)
   await walk('Wrangler', sx, sz - 20, 14)
   check('the bot really coaxes a chicken', await waitSaid(me, /You coaxed a chicken/, 8000, cf), me.chatLog.slice(cf).join(' | '))
   check('the coax moves the finale to step 2', await wait(() => active('Wrangler', 'roundupSend')) && await journaled('Wrangler', 'roundup_2') && !(await journaled('Wrangler', 'roundup_1')) && !(await journaled('Wrangler', 'roundup_tip_coax')) && !(await active('Wrangler', 'roundupCoaxHint')), await list('Wrangler', 'objective'))

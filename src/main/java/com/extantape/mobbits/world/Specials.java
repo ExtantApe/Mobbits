@@ -313,7 +313,7 @@ public final class Specials implements Runnable, Listener {
     void showOre(Posse.Out o, Player p, Material shown) {
         Set<Material> family = Ores.family(shown);
         if (family == null) {
-            p.sendActionBar(Component.text("Hold an ore, a raw ore or a gem and right-click " + o.mobbit().name() + ".", NamedTextColor.YELLOW));
+            p.sendActionBar(Component.text("Hold an ore or gem, then right-click " + o.mobbit().name() + ".", NamedTextColor.YELLOW));
             return;
         }
         if (!ready(o.mobbit().id(), "find", 3000)) return;
@@ -385,7 +385,7 @@ public final class Specials implements Runnable, Listener {
         }
         Material item = b.getBlockData().getPlacementMaterial();
         if (!Tag.ENDERMAN_HOLDABLE.isTagged(b.getType()) || !item.isItem() || item.isAir()) {
-            p.sendActionBar(Component.text(who + " can't carry that. Try dirt, sand, a flower or a pumpkin.", NamedTextColor.YELLOW));
+            p.sendActionBar(Component.text(who + " can't carry that. Try dirt or a flower.", NamedTextColor.YELLOW));
             return true;
         }
         if (!new FetchCheck(b, p).callEvent()) {

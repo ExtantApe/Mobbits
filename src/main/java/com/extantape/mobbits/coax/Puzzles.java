@@ -63,7 +63,7 @@ public final class Puzzles {
 
         public Species species() { return Species.CHICKEN; }
         public boolean starts(ItemStack hand) { return hand != null && SEEDS.contains(hand.getType()); }
-        public String intro() { return "The chicken's interested. Walk it " + (int) DISTANCE + " blocks on a trail of seeds. Don't run."; }
+        public String intro() { return "Walk it " + (int) DISTANCE + " blocks with seeds. Don't run."; }
 
         public Attempt begin(Player p, Mob mob) {
             var start = mob.getLocation();
@@ -193,7 +193,7 @@ public final class Puzzles {
 
         public Species species() { return Species.CREEPER; }
         public boolean starts(ItemStack hand) { return is(hand, Material.GUNPOWDER); }
-        public String intro() { return "Momma said never look a creeper in the eye. Crouch while it swells, and give it gunpowder each time it calms."; }
+        public String intro() { return "Momma said: crouch when it swells, gunpowder when calm."; }
 
         public Attempt begin(Player p, Mob mob) {
             Creeper c = (Creeper) mob;
@@ -244,7 +244,7 @@ public final class Puzzles {
     public static final class EndermanNoStaring implements Puzzle {
         public Species species() { return Species.ENDERMAN; }
         public boolean starts(ItemStack hand) { return hand != null && Tag.ENDERMAN_HOLDABLE.isTagged(hand.getType()); }
-        public String intro() { return "The enderman's thinking it over. Stay near it for 20 seconds, and don't look it in the eye."; }
+        public String intro() { return "Stay near 20 seconds. Don't look it in the eye."; }
 
         /** The same test the game uses for an enderman being stared at. */
         public static boolean staring(Player p, Enderman e) {
@@ -273,7 +273,7 @@ public final class Puzzles {
     public static final class SkeletonFairShot implements Puzzle {
         public Species species() { return Species.SKELETON; }
         public boolean starts(ItemStack hand) { return is(hand, Material.ARROW); }
-        public String intro() { return "The skeleton respects a fair shot. Hit a target block three times while it watches."; }
+        public String intro() { return "Hit a target block 3 times while it watches."; }
 
         public Attempt begin(Player p, Mob mob) {
             return new Attempt(p, mob, 30) {
@@ -308,7 +308,7 @@ public final class Puzzles {
         public Species species() { return Species.IRON_GOLEM; }
         public boolean starts(ItemStack hand) { return is(hand, Material.IRON_INGOT); }
         public boolean uses() { return false; } // the first ingot is counted, and used, as the first patch
-        public String intro() { return "The golem lets you look it over. Four iron ingots to patch it up, then a poppy."; }
+        public String intro() { return "Give 4 iron ingots, then a poppy."; }
 
         public String refuse(Player p, Mob mob) {
             return ((IronGolem) mob).isPlayerCreated() ? null : "A village's golem belongs to the village.";

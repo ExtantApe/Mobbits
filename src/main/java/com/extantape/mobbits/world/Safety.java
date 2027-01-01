@@ -47,8 +47,7 @@ public final class Safety implements Listener {
         Player p = event.getPlayer();
         if (squads.settings().enabledIn(p.getWorld().getName()) || squads.posse().of(p.getUniqueId()).isEmpty()) return;
         squads.posse().backAll(p.getUniqueId());
-        p.sendMessage(net.kyori.adventure.text.Component.text("Mobbits can't come to this world, so yours are waiting safely in your "
-            + Words.WAYHAVEN + ".", net.kyori.adventure.text.format.NamedTextColor.YELLOW));
+        p.sendMessage(net.kyori.adventure.text.Component.text("No " + Words.MOBBITS + " here. Yours wait safely in your " + Words.WAYHAVEN + ".", net.kyori.adventure.text.format.NamedTextColor.YELLOW));
     }
 
     private boolean mobbit(Entity e) {
