@@ -228,7 +228,7 @@ public final class Squads {
         long day = java.time.LocalDate.now().toEpochDay();
         Mobbit chosen = com.extantape.mobbits.model.Sidekicks.roll(w, ids, day, java.util.concurrent.ThreadLocalRandom.current()::nextDouble);
         if (chosen != null) {
-            p.sendMessage(Component.text(chosen.name() + " has decided you're its favorite person. It's your sidekick now: it goes everywhere with you and doesn't count toward your posse.", NamedTextColor.GOLD));
+            p.sendMessage(Component.text(chosen.name() + " is your sidekick! It won't count in your posse.", NamedTextColor.GOLD));
             p.playSound(p.getLocation(), org.bukkit.Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.7f, 1.2f);
         }
         save(w);
