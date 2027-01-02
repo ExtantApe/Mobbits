@@ -71,7 +71,7 @@ public final class CoatMenu implements Listener {
         Mobbit c = w == null ? null : w.find(mobbit);
         if (c == null) return;
         Holder h = new Holder(p.getUniqueId(), mobbit, back);
-        h.inventory = Bukkit.createInventory(h, SIZE, Component.text("Spirit coats: " + c.name()));
+        h.inventory = Bukkit.createInventory(h, SIZE, Component.text(c.name() + "'s coats"));
         draw(h, c);
         p.openInventory(h.inventory);
     }

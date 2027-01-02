@@ -300,7 +300,7 @@ public final class MobbitsPlugin extends JavaPlugin {
             return 0;
         }
         for (var left : p.getInventory().addItem(dinnerbell.make()).values()) p.getWorld().dropItem(p.getLocation(), left);
-        say(c, "Here's your dinnerbell. Right-click it to call your " + Words.MOBBITS + " home.", NamedTextColor.GREEN);
+        say(c, "Got a dinnerbell! Right-click to call your " + Words.MOBBITS + " home.", NamedTextColor.GREEN);
         return Command.SINGLE_SUCCESS;
     }
 
@@ -312,7 +312,7 @@ public final class MobbitsPlugin extends JavaPlugin {
             return 0;
         }
         for (var left : p.getInventory().addItem(dinnerbell.make()).values()) p.getWorld().dropItem(p.getLocation(), left);
-        p.sendMessage(Component.text("Ranger Juniper gave you a dinnerbell. Right-click it to call your " + Words.MOBBITS + " home.", NamedTextColor.GREEN));
+        p.sendMessage(Component.text("Got a dinnerbell! Right-click to call your " + Words.MOBBITS + " home.", NamedTextColor.GREEN));
         say(c, "[Mobbits] gave " + p.getName() + " a dinnerbell.", NamedTextColor.GREEN);
         return Command.SINGLE_SUCCESS;
     }
