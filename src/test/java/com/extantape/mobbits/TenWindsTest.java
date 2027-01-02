@@ -173,7 +173,7 @@ class TenWindsTest {
     void theSpotsAreNamedConstantsAnAdminSetsAndNoneIsHardcoded() throws Exception {
         YamlConfiguration y = pack();
         List<String> spots = keys(y, "constants");
-        assertEquals(21, spots.size(), "3 signs x2, 3 rings x2, 3+4 landmarks, 2 meadows");
+        assertEquals(29, spots.size(), "3 signs x2, 3 rings x2, 3+4 landmarks, 2 meadows, and 8 adult spots for a second world");
         for (String k : spots) assertEquals("0;0;0;unset", y.getString("constants." + k), k + " ships unset, so nothing is reachable until an admin sets it");
         String text = Files.readString(Path.of("src/main/resources/quests/mobbits/package.yml"));
         String outsideConstants = text.replaceAll("(?s)\\nconstants:.*?\\nitems:", "\nitems:");
@@ -215,8 +215,9 @@ class TenWindsTest {
             Matcher m = Pattern.compile("^if (\\w+) (\\w+) else (\\w+)$").matcher(def);
             if (m.matches() && m.group(1).equals("adult")) assertTrue(m.group(3).endsWith("Kid"), a + ": else is the kid action");
         }
+        // an action that only closes a spot's two objectives gives nothing and says nothing, so it needs no kid twin
         for (String a : keys(y, "actions"))
-            if (a.endsWith("Adult") && !Set.of("watchStartAdult", "meadowStartAdult", "landCheckAdult").contains(a) && !a.contains("Post")) fail(a + " is an adult-only action with no kid check");
+            if (!y.getString("actions." + a).matches("run( \\^objective delete \\w+Adult2?)+") && a.endsWith("Adult") && !Set.of("watchStartAdult", "meadowStartAdult", "landCheckAdult").contains(a) && !a.contains("Post")) fail(a + " is an adult-only action with no kid check");
     }
 
     @Test
