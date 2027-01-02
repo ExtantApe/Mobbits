@@ -1818,6 +1818,7 @@ if (want('winds')) {
   // ----- a second adults' world: a spot counts in either, and finding one closes both -----
   await away('Neighbor')
   await s.ask('betonquest action Neighbor mobbits>signsGoWalk', 400); await sleep(2500)
+  await away('Neighbor') // a walk-in counts only after a move outside since the objective began
   await at('Neighbor', 'signPost1Adult2')
   check('an adult\'s second-world post counts, and closes the first-world one', await waitActive('Neighbor', 'signsPost2Adult2') && await active('Neighbor', 'signsPost2Adult') && !(await active('Neighbor', 'signsPost1Adult')))
   await at('Neighbor', 'signPost2Adult')
