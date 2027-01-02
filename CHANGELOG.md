@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Adult quest spots can count in two survival worlds.** The quest package has a second set of adult spots (constants
+  ending in `2`) for the wind-signs, landmarks and meadow. Either world counts, and progress carries between them. Kids'
+  spots are unchanged. An installed package isn't overwritten, so take the new one from the jar to use it. The
+  `winds` bot section passed on throwaway Paper 26.3 (103 of 103), 26.2 and 26.1.2 (110 of 110 each) on 2027-01-02.
+
 - Shorter player messages, all now fit on one chat line (the longest, the sidekick line, is 319 px with a 16-letter name): the coaxing puzzle starts, the allay and enderman hints, the sidekick and dinnerbell lines, the kept-off world line above (now "No Mobbits here. Yours wait safely in your Wayhaven.") and the coat menu title ("<name>'s coats"). The allay hint still names raw ore, so it can reach about 330 px on the action bar with a 16-letter name. Tested: unit tests (`./gradlew build`, 111) and the leak check. Not tested: the bot suite (its expected strings were updated but not run) and a real game client.
 
 - **Worlds where Mobbits is off say so (K1126).** Arriving in a world in `disabled-worlds`, or one another plugin asked

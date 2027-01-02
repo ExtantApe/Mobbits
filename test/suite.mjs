@@ -1529,13 +1529,13 @@ if (want('winds')) {
   for (const m of pack.matchAll(/^  (\w+): '0;0;0;unset'$/gm)) {
     spot[m[1]] = [X - 55 + (idx % 12) * 10, Z - 55 + Math.floor(idx / 12) * 14]; idx++
   }
-  check('the package ships 21 unset spots, none hardcoded to a real world', idx === 21 && !/;(world|magic|ninos_\w+|testworld);/.test(pack), String(idx))
+  check('the package ships 29 unset spots, none hardcoded to a real world', idx === 29 && !/;(world|magic|ninos_\w+|testworld);/.test(pack), String(idx))
   for (const [k, [x, z]] of Object.entries(spot)) pack = pack.replace(`  ${k}: '0;0;0;unset'`, `  ${k}: '${x};${Y};${z};testworld'`)
   writeFileSync(path.join(packs, 'mobbits/package.yml'), pack)
   writeFileSync(path.join(packs, 'mobbitstest/package.yml'), 'actions:\n  talk: conversation mobbits>ranger\n')
   const loaded = (await s.ask('betonquest reload', 3500)).join('\n')
   const bad = loaded.split('\n').filter(l => /Error|rror while|Could not|WARN/.test(l))
-  check('BetonQuest loads every part of the package', /2 Conversations/.test(loaded) && /40 Objectives/.test(loaded), loaded.slice(0, 700))
+  check('BetonQuest loads every part of the package', /2 Conversations/.test(loaded) && /48 Objectives/.test(loaded), loaded.slice(0, 700))
   check('the only load error is the Ranger\'s Citizens NPC', bad.length === 1 && /Npc 'ranger'/.test(bad[0]), bad.join(' | '))
   await s.ask('mobbits xp Wrangler 0', 300)
   await s.ask('clear Wrangler', 200); await s.ask('clear Neighbor', 200)
@@ -1641,7 +1641,8 @@ if (want('winds')) {
   await at('Neighbor', 'signPost1Kid') // a second player stands at the post; nothing is his, so nothing is sent
   const otherFrom = other.chatLog.length
   await at('Wrangler', 'signPost1Adult')
-  check('an adult\'s post does nothing for a kid', await active('Wrangler', 'signsPost1Kid') && !(await active('Wrangler', 'signsPost2Kid')))
+  await at('Wrangler', 'signPost1Adult2')
+  check('an adult\'s post does nothing for a kid, in either adult world', await active('Wrangler', 'signsPost1Kid') && !(await active('Wrangler', 'signsPost2Kid')))
   await at('Wrangler', 'signPost1Kid')
   check('the first post is found: step 2 starts', await waitActive('Wrangler', 'signsPost2Kid') && said(me, /Wind-sign 1 found/))
   check('the second player near the post gets nothing', !said(other, /wind-sign|Wind-sign|found/i, otherFrom), sayLines(other, otherFrom))
@@ -1814,6 +1815,17 @@ if (want('winds')) {
   check('the fifteenth at night finishes the adult watch', a1 === 1 && await waitTag('Neighbor', 'watch_done'), `${a1} beaten, ${await list('Neighbor', 'objective')}`)
   await s.ask('time set noon', 200)
 
+  // ----- a second adults' world: a spot counts in either, and finding one closes both -----
+  await away('Neighbor')
+  await s.ask('betonquest action Neighbor mobbits>signsGoWalk', 400); await sleep(2500)
+  await away('Neighbor') // a walk-in counts only after a move outside since the objective began
+  await at('Neighbor', 'signPost1Adult2')
+  check('an adult\'s second-world post counts, and closes the first-world one', await waitActive('Neighbor', 'signsPost2Adult2') && await active('Neighbor', 'signsPost2Adult') && !(await active('Neighbor', 'signsPost1Adult')))
+  await at('Neighbor', 'signPost2Adult')
+  check('the walk carries over between the two', await waitActive('Neighbor', 'signsPost3Adult2') && !(await active('Neighbor', 'signsPost2Adult2')))
+  await at('Neighbor', 'signPost3Adult2')
+  check('the third post finishes an adult\'s walk and leaves no post open', await waitTag('Neighbor', 'signs_done') && !(await active('Neighbor', 'signsPost3Adult')))
+
   // ----- chapter 7, the Far Meadow: kids three landmarks, adults four -----
   await away('Wrangler'); await away('Neighbor')
   check('the explorer path is offered the meadow first', true)
@@ -1826,7 +1838,8 @@ if (want('winds')) {
   check('the meadow book arrives', await until(async () => /The Meadow Book/.test(await invAll('Wrangler')), 5000, 300))
   check('the adult starts the Far Meadow', /Look for a hill, a lake, a river and flowers\./.test((await talk(other, 'Neighbor', 'Yes, please!')).join(' ')) && await journaled('Neighbor', 'meadow_1_adult'))
   await away('Neighbor')
-  for (const k of ['landHillAdult', 'landLakeAdult', 'landFlowerAdult']) { await at('Neighbor', k); await sleep(400) }
+  for (const k of ['landHillAdult', 'landLakeAdult2', 'landFlowerAdult']) { await at('Neighbor', k); await sleep(400) }
+  check('a landmark found in one adult world is closed in the other', !(await active('Neighbor', 'landVisitHillAdult2')) && !(await active('Neighbor', 'landVisitLakeAdult')))
   check('three landmarks of four is not enough for an adult', !(await tagged('Neighbor', 'meadow_done')))
   await at('Neighbor', 'landRiverAdult')
   check('the river finishes the adult\'s chapter', await waitTag('Neighbor', 'meadow_done'), `${await list('Neighbor', 'tag')} ${await list('Neighbor', 'objective')}`)
