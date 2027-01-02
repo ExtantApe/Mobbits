@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Adult quest spots can count in two survival worlds.** The quest package has a second set of adult spots (constants
+  ending in `2`) for the wind-signs, landmarks and meadow. Either world counts, and progress carries between them. Kids'
+  spots are unchanged. An installed package isn't overwritten, so take the new one from the jar to use it. The bot
+  suite has not been run on this change yet.
+
 - **Worlds where Mobbits is off say so (K1126).** Arriving in a world in `disabled-worlds`, or one another plugin asked
   Mobbits to keep off (Waycave's flat worlds use this), now sends the player's Mobbits home with one line: "Mobbits
   can't come to this world, so yours are waiting safely in your Wayhaven." Before, they went home without a word. A
